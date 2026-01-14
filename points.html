@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0b1020"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="stylesheet" href="css/theme.css"/>
+  <link rel="icon" href="assets/icons/shield.svg" type="image/svg+xml"/>
+  <title>MPGB Premier League - Points</title>
+</head>
+<body data-page="points">
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">MPGB Premier League</div>
+          <div class="subtitle">Cricket Tournament 2025-26</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a class="chip" data-nav="home" href="index.html">Home</a>
+        <a class="chip" data-nav="schedule" href="schedule.html">Schedule</a>
+        <a class="chip" data-nav="points" href="points.html">Points</a>
+        <a class="chip" data-nav="teams" href="teams.html">Teams</a>
+        <a class="chip" data-nav="venues" href="venues.html">Venues</a>
+        <a class="chip" data-nav="rules" href="rules.html">Rules</a>
+        <a class="chip" data-nav="admin" href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container">
+  <div class="card">
+    <h2>Points Table</h2>
+    <div class="muted small">
+      Group stage: each team plays <b>2</b> matches. Semi-final qualification: <b>Group winner</b> only (4 teams).
+      If top two teams are level on points for group leadership, a <b>decider match</b> will decide qualification.
+    </div>
+    <div class="hr"></div>
+    <div id="pts"></div>
+  </div>
+
+  <script>
+    (async ()=>{
+      const t = await MPGBPL.loadTournament();
+      const tables = MPGBPL.computePointsTable(t);
+      const box = document.getElementById("pts");
+      box.innerHTML = Object.keys(tables).map(g=>{
+        const rows = tables[g];
+        const htmlRows = rows.map((r,idx)=>{
+          const nrr = (r.NRR||0).toFixed(3);
+          return `<tr>
+            <td>${idx+1}</td>
+            <td><b>${MPGBPL.esc(r.team)}</b></td>
+            <td>${r.P}</td><td>${r.W}</td><td>${r.L}</td><td>${r.T}</td><td>${r.NR}</td>
+            <td><b>${r.Pts}</b></td>
+            <td class="code">${nrr}</td>
+          </tr>`;
+        }).join("");
+        return `<div class="card" style="margin-top:12px">
+          <h3>Group ${g}</h3>
+          <div class="muted small">Venue: ${MPGBPL.esc(t.groups[g].venue)}</div>
+          <div class="hr"></div>
+          <table class="table">
+            <thead>
+              <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>NR</th><th>Pts</th><th>NRR*</th></tr>
+            </thead>
+            <tbody>${htmlRows}</tbody>
+          </table>
+          <div class="muted small" style="margin-top:8px">*NRR is shown for quick sorting; official tie-breaks (if any) will be per organizing committee.</div>
+        </div>`;
+      }).join("");
+    })();
+  </script>
+
+  </div>
+
+  <div class="footer">
+    Data source PDFs: <a class="badge" href="docs/IOM_02.01.2026_MPGB_Premier_League.pdf" target="_blank" rel="noreferrer">IOM 02.01.2026</a>
+    <a class="badge" href="docs/MPGB_Premier_League_Revised_Schedule.pdf" target="_blank" rel="noreferrer">Revised Schedule 03.01.2026</a>
+    <div style="margin-top:8px">Offline-ready PWA • Works on GitHub Pages</div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    MPGBPL.loadState();
+    const page = document.body.getAttribute("data-page");
+    document.querySelectorAll("[data-nav]").forEach(a=>{
+      if(a.getAttribute("data-nav") === page) a.classList.add("active");
+    });
+  </script>
+</body>
+</html>

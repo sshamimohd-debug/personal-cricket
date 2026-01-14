@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0b1020"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="stylesheet" href="css/theme.css"/>
+  <link rel="icon" href="assets/icons/shield.svg" type="image/svg+xml"/>
+  <title>MPGB Premier League - Admin</title>
+</head>
+<body data-page="admin">
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">MPGB Premier League</div>
+          <div class="subtitle">Cricket Tournament 2025-26</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a class="chip" data-nav="home" href="index.html">Home</a>
+        <a class="chip" data-nav="schedule" href="schedule.html">Schedule</a>
+        <a class="chip" data-nav="points" href="points.html">Points</a>
+        <a class="chip" data-nav="teams" href="teams.html">Teams</a>
+        <a class="chip" data-nav="venues" href="venues.html">Venues</a>
+        <a class="chip" data-nav="rules" href="rules.html">Rules</a>
+        <a class="chip" data-nav="admin" href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container">
+  <div class="grid cols-2">
+    <div class="card">
+      <h2>Admin Login</h2>
+      <div class="muted small">Default PIN is set in app state. Change it after first login.</div>
+      <div class="hr"></div>
+      <label>Enter PIN</label>
+      <input class="input" id="pin" type="password" inputmode="numeric" placeholder="PIN"/>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="btnLogin">Login</button>
+        <button class="btn danger" id="btnLogout">Logout</button>
+      </div>
+      <div class="hr"></div>
+      <div id="authState" class="muted small"></div>
+    </div>
+
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="muted small">These settings are stored locally in your browser.</div>
+      <div class="hr"></div>
+      <label>Change Admin PIN</label>
+      <input class="input" id="newPin" type="password" inputmode="numeric" placeholder="New PIN (min 4 digits)"/>
+      <div class="row" style="margin-top:10px">
+        <button class="btn" id="btnSavePin">Save PIN</button>
+      </div>
+      <div class="hr"></div>
+      <label>Data tools</label>
+      <div class="row">
+        <button class="btn danger" id="btnReset">Reset all match data</button>
+        <a class="btn" id="btnExport" download="mpgbpl_backup.json" href="#">Export backup</a>
+      </div>
+      <label style="margin-top:12px">Import backup</label>
+      <input class="input" id="importFile" type="file" accept="application/json"/>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h2>Matches</h2>
+    <div class="muted small">Open any match to score ball-by-ball.</div>
+    <div class="hr"></div>
+    <div id="matchList" class="muted small">Loading…</div>
+  </div>
+
+  <script>
+    const qs = new URLSearchParams(location.search);
+    const next = qs.get("next");
+
+    function refreshAuth(){
+      const authed = MPGBPL.isAdminAuthed();
+      document.getElementById("authState").innerHTML =
+        authed ? `<span class="badge">Logged in</span> PIN set • Last save: ${MPGBPL.esc(MPGBPL.state.lastSync || "-")}`
+              : `<span class="badge">Logged out</span> Please login to enable scoring controls.`;
+    }
+
+    document.getElementById("btnLogin").addEventListener("click", ()=>{
+      const pin = (document.getElementById("pin").value||"").trim();
+      if(pin && pin === MPGBPL.state.adminPin){
+        sessionStorage.setItem("mpgbpl_admin_authed","1");
+        MPGBPL.toast("Logged in");
+        refreshAuth();
+        if(next) location.href = next;
+      }else{
+        MPGBPL.toast("Wrong PIN");
+      }
+    });
+
+    document.getElementById("btnLogout").addEventListener("click", ()=>{
+      sessionStorage.removeItem("mpgbpl_admin_authed");
+      MPGBPL.toast("Logged out");
+      refreshAuth();
+    });
+
+    document.getElementById("btnSavePin").addEventListener("click", ()=>{
+      const np = (document.getElementById("newPin").value||"").trim();
+      if(np.length < 4){ MPGBPL.toast("PIN must be at least 4 digits"); return; }
+      MPGBPL.state.adminPin = np;
+      MPGBPL.saveState();
+      MPGBPL.toast("PIN updated");
+      document.getElementById("newPin").value = "";
+      refreshAuth();
+    });
+
+    document.getElementById("btnReset").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      if(!confirm("Reset all match data in this browser?")) return;
+      MPGBPL.state.results = {};
+      MPGBPL.saveState();
+      MPGBPL.toast("Reset done");
+      renderMatches();
+    });
+
+    document.getElementById("btnExport").addEventListener("click", ()=>{
+      const blob = new Blob([JSON.stringify(MPGBPL.state, null, 2)], {type:"application/json"});
+      const url = URL.createObjectURL(blob);
+      const a = document.getElementById("btnExport");
+      a.href = url;
+      setTimeout(()=>URL.revokeObjectURL(url), 2000);
+    });
+
+    document.getElementById("importFile").addEventListener("change", async (e)=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); e.target.value=""; return; }
+      const file = e.target.files?.[0];
+      if(!file) return;
+      try{
+        const text = await file.text();
+        const obj = JSON.parse(text);
+        Object.assign(MPGBPL.state, obj);
+        MPGBPL.saveState();
+        MPGBPL.toast("Imported");
+        renderMatches();
+        refreshAuth();
+      }catch(err){
+        MPGBPL.toast("Invalid JSON");
+      }finally{
+        e.target.value="";
+      }
+    });
+
+    async function renderMatches(){
+      const t = await MPGBPL.loadTournament();
+      const box = document.getElementById("matchList");
+      box.innerHTML = t.league_schedule.matches.map(m=>{
+        const r = MPGBPL.state.results[m.matchId];
+        const st = r?.completed ? "COMPLETED" : (r?.status==="LIVE" ? "LIVE" : "NOT STARTED");
+        const sum = r?.summary ? ` • <b>${MPGBPL.esc(r.summary)}</b>` : "";
+        return `<div style="padding:10px 0; border-bottom:1px solid rgba(255,255,255,.06)">
+          <div><span class="badge">Group ${m.group}</span> <b>${MPGBPL.esc(m.a)}</b> vs <b>${MPGBPL.esc(m.b)}</b></div>
+          <div class="muted small">${MPGBPL.esc(m.venue)} • ${MPGBPL.esc(m.time)} • ${st}${sum}</div>
+          <div style="margin-top:8px">
+            <a class="chip" href="match.html?matchId=${encodeURIComponent(m.matchId)}">Open match</a>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    refreshAuth();
+    renderMatches();
+  </script>
+
+  </div>
+
+  <div class="footer">
+    Data source PDFs: <a class="badge" href="docs/IOM_02.01.2026_MPGB_Premier_League.pdf" target="_blank" rel="noreferrer">IOM 02.01.2026</a>
+    <a class="badge" href="docs/MPGB_Premier_League_Revised_Schedule.pdf" target="_blank" rel="noreferrer">Revised Schedule 03.01.2026</a>
+    <div style="margin-top:8px">Offline-ready PWA • Works on GitHub Pages</div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    MPGBPL.loadState();
+    const page = document.body.getAttribute("data-page");
+    document.querySelectorAll("[data-nav]").forEach(a=>{
+      if(a.getAttribute("data-nav") === page) a.classList.add("active");
+    });
+  </script>
+</body>
+</html>

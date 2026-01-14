@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0b1020"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="stylesheet" href="css/theme.css"/>
+  <link rel="icon" href="assets/icons/shield.svg" type="image/svg+xml"/>
+  <title>MPGB Premier League - Match</title>
+</head>
+<body data-page="match">
+  <div class="topbar">
+    <div class="inner">
+      <a class="chip" href="schedule.html">← Back</a>
+      <div class="brand" style="margin-left:6px">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title" id="matchTitle">Match</div>
+          <div class="subtitle" id="matchMeta">-</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Match links">
+        <a class="chip" href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="grid cols-2">
+      <div class="card">
+        <h2>Score</h2>
+        <div id="scoreBox" class="muted">Loading…</div>
+        <div class="hr"></div>
+        <div class="row">
+          <button class="btn" id="btnSave">Save</button>
+          <button class="btn danger" id="btnClear">Clear match</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Controls (Admin)</h2>
+        <div id="needLogin" class="muted small"></div>
+
+        <div id="adminPanel" style="display:none">
+          <label>Toss winner</label>
+          <select id="tossWinner"></select>
+
+          <label>Decision</label>
+          <select id="tossDecision">
+            <option value="">Select</option>
+            <option value="BAT">Bat</option>
+            <option value="BOWL">Bowl</option>
+          </select>
+
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="btnSetToss">Set Toss</button>
+            <button class="btn" id="btnStartMatch">Start/Resume</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="grid cols-2">
+            <div>
+              <label>Striker</label>
+              <input class="input" id="striker" placeholder="Batter name"/>
+            </div>
+            <div>
+              <label>Non-striker</label>
+              <input class="input" id="nonStriker" placeholder="Batter name"/>
+            </div>
+          </div>
+
+          <label>Bowler</label>
+          <input class="input" id="bowler" placeholder="Bowler name"/>
+
+          <div class="row" style="margin-top:10px">
+            <button class="btn" id="btnSetPlayers">Set players</button>
+            <button class="btn" id="btnSwap">Swap strike</button>
+            <button class="btn danger" id="btnUndo">Undo ball</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="card" style="padding:12px">
+            <div class="muted small">Add ball</div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn" data-run="0">0</button>
+              <button class="btn" data-run="1">1</button>
+              <button class="btn" data-run="2">2</button>
+              <button class="btn" data-run="3">3</button>
+              <button class="btn" data-run="4">4</button>
+              <button class="btn" data-run="6">6</button>
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="btn" id="btnWide">Wide +1</button>
+              <button class="btn" id="btnNoBall">No-ball +1</button>
+              <button class="btn" id="btnBye">Bye</button>
+              <button class="btn" id="btnLegBye">Leg-bye</button>
+              <button class="btn danger" id="btnWicket">Wicket</button>
+            </div>
+            <div class="muted small" style="margin-top:10px">
+              Note: <b>No LBW</b> in this tournament. Use other wicket modes (caught/bowled/run-out/stumped/hit wicket).
+            </div>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="row">
+            <button class="btn" id="btnEndInnings">End innings</button>
+            <button class="btn" id="btnComplete">Complete match</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div class="muted small">
+            Overs: 10 • Powerplay: first 3 overs • Max 2 overs per bowler
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h2>Ball-by-ball</h2>
+      <div id="balls" class="muted small">-</div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+  <script src="js/scoring.js"></script>
+  <script>
+    MPGBPL.loadState();
+
+    const qs = new URLSearchParams(location.search);
+    const matchId = qs.get("matchId") || "A1";
+
+    let tournament, fixture, ms;
+
+    function getOrInitMatch(){
+      const existing = MPGBPL.state.results[matchId];
+      if(existing) return existing;
+      const m = MPGBPL_SCORING.newMatchState(matchId, fixture.a, fixture.b);
+      MPGBPL.state.results[matchId] = m;
+      return m;
+    }
+
+    function summaryFrom(match){
+      const i1 = match.innings?.[0], i2 = match.innings?.[1];
+      const s1 = i1 ? `${i1.battingTeam} ${i1.runs}/${i1.wickets} (${i1.overs.toFixed(1)})` : "";
+      const s2 = i2 ? ` • ${i2.battingTeam} ${i2.runs}/${i2.wickets} (${i2.overs.toFixed(1)})` : "";
+      const res = match.completed ? ` • Winner: ${match.winner || "-"}` : "";
+      return (s1 + s2 + res).trim() || "";
+    }
+
+    function render(){
+      document.getElementById("matchTitle").textContent = `${fixture.a} vs ${fixture.b}`;
+      document.getElementById("matchMeta").textContent = `Group ${fixture.group} • ${fixture.venue} • ${fixture.time} • League (24/25 Jan 2026)`;
+
+      const scoreBox = document.getElementById("scoreBox");
+      const i1 = ms.innings?.[0], i2 = ms.innings?.[1];
+      const toss = ms.toss?.winner ? `${ms.toss.winner} won toss, chose ${ms.toss.decision}` : "Toss not set";
+
+      const line = (inn, label) => {
+        if(!inn) return `<div class="muted small">${label}: -</div>`;
+        return `<div style="padding:8px 0">
+          <div><b>${MPGBPL.esc(inn.battingTeam)}</b> <span class="badge">${label}</span></div>
+          <div class="muted small">Score: <b>${inn.runs}/${inn.wickets}</b> • Overs: <b>${inn.overs.toFixed(1)}/${inn.oversLimit}</b></div>
+          <div class="muted small">Striker: ${MPGBPL.esc(inn.striker||"-")} • Non-striker: ${MPGBPL.esc(inn.nonStriker||"-")} • Bowler: ${MPGBPL.esc(inn.bowler||"-")}</div>
+        </div>`;
+      };
+
+      scoreBox.innerHTML = `
+        <div><span class="badge">${ms.status}</span> ${ms.completed ? `<span class="badge">COMPLETED</span>` : ""}</div>
+        <div class="muted small" style="margin-top:6px">${MPGBPL.esc(toss)}</div>
+        <div class="hr"></div>
+        ${line(i1, "Innings 1")}
+        ${line(i2, "Innings 2")}
+        <div class="hr"></div>
+        <div class="muted small">${ms.summary ? `<b>${MPGBPL.esc(ms.summary)}</b>` : ""}</div>
+      `;
+
+      const ballsBox = document.getElementById("balls");
+      const cur = currentInnings();
+      if(!cur || cur.balls.length===0){
+        ballsBox.textContent = "No balls yet.";
+      }else{
+        const items = cur.balls.slice().reverse().slice(0,60).map(b=>{
+          const tag = b.type === "RUN" ? `${b.runs}` :
+                      b.type === "WIDE" ? `Wd+${1+b.runs}` :
+                      b.type === "NOBALL" ? `Nb+${1+b.runs}` :
+                      b.type === "BYE" ? `B${b.runs}` :
+                      b.type === "LBE" ? `Lb${b.runs}` :
+                      b.type === "WICKET" ? `W` : b.type;
+          const overDisp = `${b.over}.${b.ball}`;
+          const w = b.type==="WICKET" ? ` (${b.wicket?.kind||"Wicket"})` : "";
+          return `<div style="padding:8px 0; border-bottom:1px solid rgba(255,255,255,.06)">
+            <div><span class="badge">${overDisp}</span> <b>${tag}</b>${MPGBPL.esc(w)}</div>
+            <div class="muted small">Striker: ${MPGBPL.esc(b.striker)} • Bowler: ${MPGBPL.esc(b.bowler)}</div>
+          </div>`;
+        }).join("");
+        ballsBox.innerHTML = items;
+      }
+    }
+
+    function currentInnings(){
+      if(!ms.innings || ms.innings.length===0) return null;
+      const last = ms.innings[ms.innings.length-1];
+      return last;
+    }
+
+    function ensureInnings(){
+      if(!ms.innings) ms.innings = [];
+      if(ms.innings.length===0){
+        // decide batting order from toss
+        if(!ms.toss?.winner || !ms.toss?.decision){
+          MPGBPL.toast("Set toss first");
+          return null;
+        }
+        const tossWinner = ms.toss.winner;
+        const batFirst = (ms.toss.decision==="BAT") ? tossWinner :
+                         (tossWinner===fixture.a ? fixture.b : fixture.a);
+        const bowlFirst = (batFirst===fixture.a ? fixture.b : fixture.a);
+        ms.innings.push(MPGBPL_SCORING.newInnings(batFirst, bowlFirst, ms.oversLimit||10));
+        ms.status = "LIVE";
+      }
+      return currentInnings();
+    }
+
+    function startSecondInnings(){
+      const first = ms.innings[0];
+      const secondBat = first.bowlingTeam;
+      const secondBowl = first.battingTeam;
+      ms.innings.push(MPGBPL_SCORING.newInnings(secondBat, secondBowl, ms.oversLimit||10));
+      ms.status = "LIVE";
+    }
+
+    function completeMatch(){
+      // Determine winner (league). If tied, mark as TIE and instruct Super Over.
+      const i1 = ms.innings?.[0], i2 = ms.innings?.[1];
+      if(!i1 || !i2){ MPGBPL.toast("Need 2 innings"); return; }
+      ms.completed = true;
+      ms.status = "COMPLETED";
+      if(i1.runs > i2.runs){
+        ms.winner = i1.battingTeam; ms.result="NORMAL";
+      }else if(i2.runs > i1.runs){
+        ms.winner = i2.battingTeam; ms.result="NORMAL";
+      }else{
+        ms.winner = ""; ms.result="TIE";
+      }
+      ms.summary = summaryFrom(ms);
+      MPGBPL.saveState();
+      render();
+    }
+
+    function requireAdminUI(){
+      const need = document.getElementById("needLogin");
+      const panel = document.getElementById("adminPanel");
+      if(!MPGBPL.isAdminAuthed()){
+        need.innerHTML = `Admin controls are locked. <a class="chip" href="admin.html?next=${encodeURIComponent(location.pathname.split("/").pop()+"?matchId="+encodeURIComponent(matchId))}">Login</a>`;
+        panel.style.display = "none";
+      }else{
+        need.innerHTML = `<span class="badge">Admin enabled</span>`;
+        panel.style.display = "block";
+      }
+    }
+
+    function fillTossSelect(){
+      const sel = document.getElementById("tossWinner");
+      sel.innerHTML = `<option value="">Select</option>
+        <option value="${MPGBPL.esc(fixture.a)}">${MPGBPL.esc(fixture.a)}</option>
+        <option value="${MPGBPL.esc(fixture.b)}">${MPGBPL.esc(fixture.b)}</option>`;
+      sel.value = ms.toss?.winner || "";
+      document.getElementById("tossDecision").value = ms.toss?.decision || "";
+    }
+
+    function setPlayersFromInputs(){
+      const inn = ensureInnings();
+      if(!inn) return;
+      const s = (document.getElementById("striker").value||"").trim();
+      const ns = (document.getElementById("nonStriker").value||"").trim();
+      const b = (document.getElementById("bowler").value||"").trim();
+      if(!s || !ns || !b){ MPGBPL.toast("Enter striker, non-striker, bowler"); return; }
+      inn.striker = s; inn.nonStriker = ns; inn.bowler = b;
+      MPGBPL.toast("Players set");
+      render();
+    }
+
+    function addEvent(evt){
+      const inn = ensureInnings();
+      if(!inn) return;
+      try{
+        const r = MPGBPL_SCORING.addBall(inn, evt);
+        if(r.completed){
+          MPGBPL.toast("Innings completed");
+          if(ms.innings.length===1){
+            ms.status = "INN_BREAK";
+          }else{
+            // match may be completed by admin button
+          }
+        }
+        ms.summary = summaryFrom(ms);
+        MPGBPL.saveState();
+        render();
+      }catch(e){
+        MPGBPL.toast(e.message || "Error");
+      }
+    }
+
+    // UI bindings
+    document.getElementById("btnSetToss").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      const w = document.getElementById("tossWinner").value;
+      const d = document.getElementById("tossDecision").value;
+      if(!w || !d){ MPGBPL.toast("Select toss winner & decision"); return; }
+      ms.toss = {winner:w, decision:d};
+      MPGBPL.saveState();
+      MPGBPL.toast("Toss set");
+      render();
+    });
+
+    document.getElementById("btnStartMatch").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      const inn = ensureInnings();
+      if(inn){ MPGBPL.toast("Match started/resumed"); render(); }
+    });
+
+    document.getElementById("btnSetPlayers").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      setPlayersFromInputs();
+    });
+
+    document.getElementById("btnSwap").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      const inn = currentInnings(); if(!inn) return;
+      MPGBPL_SCORING.swapStrike(inn);
+      MPGBPL.saveState(); render();
+    });
+
+    document.getElementById("btnUndo").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      const inn = currentInnings(); if(!inn) return;
+      MPGBPL_SCORING.undoLastBall(inn);
+      ms.summary = summaryFrom(ms);
+      MPGBPL.saveState(); render();
+    });
+
+    document.querySelectorAll("[data-run]").forEach(btn=>{
+      btn.addEventListener("click", ()=>{
+        if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+        addEvent({type:"RUN", runs: parseInt(btn.getAttribute("data-run"),10)});
+      });
+    });
+
+    document.getElementById("btnWide").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      const extra = prompt("Additional runs on wide? (0,1,2,3,4,5)", "0");
+      const r = Math.max(0, parseInt(extra||"0",10) || 0);
+      addEvent({type:"WIDE", runs:r});
+    });
+
+    document.getElementById("btnNoBall").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      const extra = prompt("Runs off the bat on no-ball? (0-6)", "0");
+      const r = Math.max(0, parseInt(extra||"0",10) || 0);
+      addEvent({type:"NOBALL", runs:r});
+    });
+
+    function addBye(kind){
+      const v = prompt(kind==="BYE" ? "Bye runs (0-6)" : "Leg-bye runs (0-6)", "1");
+      const r = Math.max(0, parseInt(v||"0",10) || 0);
+      addEvent({type: kind, runs:r});
+    }
+    document.getElementById("btnBye").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      addBye("BYE");
+    });
+    document.getElementById("btnLegBye").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      addBye("LBE");
+    });
+
+    document.getElementById("btnWicket").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      const kind = prompt("Wicket kind (bowled/caught/run-out/stumped/hit wicket/retired)", "bowled") || "wicket";
+      const out = prompt("Batter out (name). Leave blank for striker.", "") || "";
+      addEvent({type:"WICKET", runs:0, wicket:{kind, batterOut: out || undefined}});
+    });
+
+    document.getElementById("btnEndInnings").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      if(ms.innings.length===0){ MPGBPL.toast("Start match first"); return; }
+      if(ms.innings.length===1){
+        startSecondInnings();
+        MPGBPL.toast("Second innings started");
+      }else{
+        MPGBPL.toast("Both innings already created");
+      }
+      MPGBPL.saveState(); render();
+    });
+
+    document.getElementById("btnComplete").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      completeMatch();
+      if(ms.result==="TIE"){
+        alert("Match tied. As per tournament rules, decide with Super Over (repeat until result). You can record Super Over manually in a future update.");
+      }
+    });
+
+    document.getElementById("btnSave").addEventListener("click", ()=>{
+      ms.summary = summaryFrom(ms);
+      MPGBPL.saveState();
+      MPGBPL.toast("Saved");
+      render();
+    });
+
+    document.getElementById("btnClear").addEventListener("click", ()=>{
+      if(!MPGBPL.isAdminAuthed()){ MPGBPL.toast("Login required"); return; }
+      if(!confirm("Clear this match data?")) return;
+      delete MPGBPL.state.results[matchId];
+      MPGBPL.saveState();
+      MPGBPL.toast("Cleared");
+      ms = getOrInitMatch();
+      fillTossSelect();
+      render();
+    });
+
+    // Init
+    (async ()=>{
+      tournament = await MPGBPL.loadTournament();
+      fixture = tournament.league_schedule.matches.find(x=>x.matchId===matchId) || tournament.league_schedule.matches[0];
+      ms = getOrInitMatch();
+      // Ensure innings objects have methods not needed.
+      ms.oversLimit = ms.oversLimit || 10;
+      ms.toss = ms.toss || {winner:"", decision:""};
+      ms.innings = ms.innings || [];
+      ms.status = ms.status || "NOT_STARTED";
+      fillTossSelect();
+      requireAdminUI();
+      render();
+    })();
+  </script>
+</body>
+</html>

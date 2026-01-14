@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0b1020"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="stylesheet" href="css/theme.css"/>
+  <link rel="icon" href="assets/icons/shield.svg" type="image/svg+xml"/>
+  <title>MPGB Premier League - Nomination</title>
+</head>
+<body data-page="home">
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">MPGB Premier League</div>
+          <div class="subtitle">Cricket Tournament 2025-26</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a class="chip" data-nav="home" href="index.html">Home</a>
+        <a class="chip" data-nav="schedule" href="schedule.html">Schedule</a>
+        <a class="chip" data-nav="points" href="points.html">Points</a>
+        <a class="chip" data-nav="teams" href="teams.html">Teams</a>
+        <a class="chip" data-nav="venues" href="venues.html">Venues</a>
+        <a class="chip" data-nav="rules" href="rules.html">Rules</a>
+        <a class="chip" data-nav="admin" href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container">
+  <div class="card">
+    <h2>Nomination Form (Annexure-1)</h2>
+    <div class="muted small">Fill details and click <b>Print / Save PDF</b>. This is a digital replica to help branches collect nominations.</div>
+    <div class="hr"></div>
+
+    <div class="grid cols-2">
+      <div>
+        <label>Name of the Region</label>
+        <input class="input" id="region" placeholder="e.g., Sagar / Damoh / ..."/>
+        <label>Name of the Player</label>
+        <input class="input" id="player" placeholder="Full name"/>
+        <label>Employee ID</label>
+        <input class="input" id="empid" placeholder="Employee ID"/>
+        <label>Designation</label>
+        <input class="input" id="desig" placeholder="Designation"/>
+        <label>Branch / Office</label>
+        <input class="input" id="branch" placeholder="Branch / Office"/>
+        <label>Mobile Number</label>
+        <input class="input" id="mobile" placeholder="Mobile number"/>
+      </div>
+      <div>
+        <label>Playing Role</label>
+        <select id="role">
+          <option value="">Select</option>
+          <option>Batsman</option>
+          <option>Bowler</option>
+          <option>All-Rounder</option>
+          <option>Wicket Keeper</option>
+        </select>
+        <label>Bowling Arm</label>
+        <select id="arm">
+          <option value="">Select</option>
+          <option>Right</option>
+          <option>Left</option>
+          <option>NA</option>
+        </select>
+        <label>Previous Tournament Experience (if any)</label>
+        <input class="input" id="exp" placeholder="Experience"/>
+        <label>How often do you play cricket?</label>
+        <select id="freq">
+          <option value="">Select</option>
+          <option>Regularly</option>
+          <option>Weekly</option>
+          <option>Occasionally</option>
+        </select>
+        <label>Serious Disease / Allergy (if any)</label>
+        <input class="input" id="allergy" placeholder="If any"/>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+    <div class="row">
+      <button class="btn" id="btnPrint">Print / Save PDF</button>
+      <a class="btn" href="docs/IOM_02.01.2026_MPGB_Premier_League.pdf" target="_blank" rel="noreferrer">Open original PDF</a>
+    </div>
+
+    <div class="hr"></div>
+    <div class="muted small">
+      Declaration: I hereby declare that the information furnished above is true and correct to the best of my knowledge. I agree to abide by the rules, regulations and decisions of the Regional Office, Organizing Committee and Match Officials.
+    </div>
+  </div>
+
+  <script>
+    document.getElementById("btnPrint").addEventListener("click", ()=>{
+      window.print();
+    });
+  </script>
+
+  <style>
+    @media print{
+      .topbar,.footer,#toast{display:none !important}
+      body{background:#fff;color:#000}
+      .card{box-shadow:none;border:1px solid #ddd;background:#fff}
+      .input,select{border:1px solid #bbb;background:#fff;color:#000}
+      .btn{display:none}
+      .muted{color:#333}
+    }
+  </style>
+
+  </div>
+
+  <div class="footer">
+    Data source PDFs: <a class="badge" href="docs/IOM_02.01.2026_MPGB_Premier_League.pdf" target="_blank" rel="noreferrer">IOM 02.01.2026</a>
+    <a class="badge" href="docs/MPGB_Premier_League_Revised_Schedule.pdf" target="_blank" rel="noreferrer">Revised Schedule 03.01.2026</a>
+    <div style="margin-top:8px">Offline-ready PWA • Works on GitHub Pages</div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    MPGBPL.loadState();
+    const page = document.body.getAttribute("data-page");
+    document.querySelectorAll("[data-nav]").forEach(a=>{
+      if(a.getAttribute("data-nav") === page) a.classList.add("active");
+    });
+  </script>
+</body>
+</html>

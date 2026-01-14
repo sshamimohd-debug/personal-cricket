@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+  <meta name="theme-color" content="#0b1020"/>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="stylesheet" href="css/theme.css"/>
+  <link rel="icon" href="assets/icons/shield.svg" type="image/svg+xml"/>
+  <title>MPGB Premier League - Schedule</title>
+</head>
+<body data-page="schedule">
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">MPGB Premier League</div>
+          <div class="subtitle">Cricket Tournament 2025-26</div>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Primary">
+        <a class="chip" data-nav="home" href="index.html">Home</a>
+        <a class="chip" data-nav="schedule" href="schedule.html">Schedule</a>
+        <a class="chip" data-nav="points" href="points.html">Points</a>
+        <a class="chip" data-nav="teams" href="teams.html">Teams</a>
+        <a class="chip" data-nav="venues" href="venues.html">Venues</a>
+        <a class="chip" data-nav="rules" href="rules.html">Rules</a>
+        <a class="chip" data-nav="admin" href="admin.html">Admin</a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="container">
+  <div class="card">
+    <h2>League Schedule</h2>
+    <div class="muted">Dates: <b>24–25 Jan 2026</b> (revised). Times/fixtures are fixed as per the official schedule. Exact day assignment (24th vs 25th) may be finalized venue-wise.</div>
+    <div class="hr"></div>
+    <div id="sched"></div>
+  </div>
+
+  <script>
+    (async ()=>{
+      const t = await MPGBPL.loadTournament();
+      const byVenue = {};
+      for(const m of t.league_schedule.matches){
+        byVenue[m.venue] = byVenue[m.venue] || [];
+        byVenue[m.venue].push(m);
+      }
+      const venues = Object.keys(byVenue);
+      const box = document.getElementById("sched");
+      box.innerHTML = venues.map(v=>{
+        const rows = byVenue[v].sort((a,b)=>a.time.localeCompare(b.time));
+        const htmlRows = rows.map(m=>{
+          const r = MPGBPL.state.results[m.matchId];
+          const st = r?.completed ? "COMPLETED" : (r?.status==="LIVE" ? "LIVE" : "SCHEDULED");
+          const s = r?.summary ? ` • <b>${MPGBPL.esc(r.summary)}</b>` : "";
+          return `<tr>
+            <td><span class="badge">G${m.group}</span></td>
+            <td>${MPGBPL.esc(m.time)}</td>
+            <td><b>${MPGBPL.esc(m.a)}</b> vs <b>${MPGBPL.esc(m.b)}</b><div class="muted small">${st}${s}</div></td>
+            <td><a class="chip" href="match.html?matchId=${encodeURIComponent(m.matchId)}">Open</a></td>
+          </tr>`;
+        }).join("");
+        return `<div class="card" style="margin-top:12px">
+          <h3>${MPGBPL.esc(v)} Venue</h3>
+          <table class="table">
+            <thead><tr><th>Group</th><th>Time</th><th>Match</th><th></th></tr></thead>
+            <tbody>${htmlRows}</tbody>
+          </table>
+        </div>`;
+      }).join("");
+    })();
+  </script>
+
+  </div>
+
+  <div class="footer">
+    Data source PDFs: <a class="badge" href="docs/IOM_02.01.2026_MPGB_Premier_League.pdf" target="_blank" rel="noreferrer">IOM 02.01.2026</a>
+    <a class="badge" href="docs/MPGB_Premier_League_Revised_Schedule.pdf" target="_blank" rel="noreferrer">Revised Schedule 03.01.2026</a>
+    <div style="margin-top:8px">Offline-ready PWA • Works on GitHub Pages</div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+  <script>
+    MPGBPL.loadState();
+    const page = document.body.getAttribute("data-page");
+    document.querySelectorAll("[data-nav]").forEach(a=>{
+      if(a.getAttribute("data-nav") === page) a.classList.add("active");
+    });
+  </script>
+</body>
+</html>

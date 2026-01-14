@@ -1,0 +1,343 @@
+{
+  "meta": {
+    "name": "MPGB Premier League",
+    "season": "2025-26",
+    "organizer": "Madhya Pradesh Gramin Bank",
+    "date_window": {
+      "from": "2026-01-24",
+      "to": "2026-01-25",
+      "note": "League matches are scheduled on 24th/25th January 2026 (as per revised schedule)."
+    },
+    "venues": [
+      "Indore",
+      "Dhar",
+      "Jabalpur",
+      "Gwalior"
+    ]
+  },
+  "format": {
+    "teams_total": 22,
+    "groups": {
+      "A": 5,
+      "B": 5,
+      "C": 6,
+      "D": 6
+    },
+    "group_stage_matches_per_team": 2,
+    "qualification": {
+      "type": "group_winner_only",
+      "semi_finalists": 4,
+      "tie_for_top_note": "If two teams are level on points at the top of a group, a decider match between those two teams will decide semi-final qualification."
+    },
+    "knockouts": {
+      "semi_final_1": {
+        "home": "Group A Winner",
+        "away": "Group C Winner"
+      },
+      "semi_final_2": {
+        "home": "Group B Winner",
+        "away": "Group D Winner"
+      },
+      "final": {
+        "home": "Winner SF1",
+        "away": "Winner SF2"
+      },
+      "dates_note": "Knockout dates to be announced."
+    }
+  },
+  "rules": {
+    "match_format": {
+      "overs_per_innings": 10,
+      "powerplay_overs": 3,
+      "max_overs_per_bowler": 2,
+      "ball_type": "SIXIT tennis ball"
+    },
+    "playing_rules": [
+      "LBW rule will NOT apply.",
+      "Wide-ball decisions are fully at the discretion of the umpire.",
+      "No-ball is to be called for front-foot fault.",
+      "All other rules will be as per standard cricket laws (as applicable to this tournament).",
+      "Umpire’s decision is final and binding."
+    ],
+    "tie_breaker": {
+      "method": "Super Over",
+      "note": "If Super Over is also tied, additional Super Over(s) will be played until a result is obtained."
+    },
+    "substitution": {
+      "allowed_only_on_injury": true,
+      "note": "Substitution is allowed only when a player is injured and the umpire & scorer are informed; the final decision rests with the umpire."
+    },
+    "officials": {
+      "scorers_and_umpires": "Appointed by the organizing committee."
+    },
+    "discipline": [
+      "All players must maintain discipline, sportsmanship, and follow the Spirit of the Game.",
+      "The match-day committee is responsible for ensuring discipline and quick resolution of any disputes/misconduct.",
+      "The organizing committee reserves the right to change match time/ground/arrangements if required."
+    ]
+  },
+  "awards": [
+    {
+      "id": "mom",
+      "name": "Man of the Match",
+      "basis": "Best performer of the match"
+    },
+    {
+      "id": "sixerk",
+      "name": "Sixer King Award",
+      "basis": "Maximum sixes in the match"
+    },
+    {
+      "id": "bestbowler",
+      "name": "Best Bowler Award",
+      "basis": "Best bowling performance in the match"
+    }
+  ],
+  "groups": {
+    "A": {
+      "venue": "Indore",
+      "teams": [
+        "Bhopal",
+        "Dewas",
+        "Head Office",
+        "Narmadapuram",
+        "Sehore"
+      ]
+    },
+    "B": {
+      "venue": "Dhar",
+      "teams": [
+        "Dhar",
+        "Jhabua",
+        "Khargone",
+        "Mandsaur",
+        "Ujjain"
+      ]
+    },
+    "C": {
+      "venue": "Jabalpur",
+      "teams": [
+        "Chhindwara",
+        "Jabalpur",
+        "Mandla",
+        "Rewa",
+        "Shahdol",
+        "Sidhi"
+      ]
+    },
+    "D": {
+      "venue": "Gwalior",
+      "teams": [
+        "Chhatarpur",
+        "Damoh",
+        "Gwalior",
+        "Satna",
+        "Shivpuri",
+        "Tikamgarh"
+      ]
+    }
+  },
+  "league_schedule": {
+    "note": "Within each group, each team plays 2 matches. The league match fixtures (pairings & times) are fixed; exact assignment between 24th and 25th Jan may be finalized by organizers/venue committee.",
+    "matches": [
+      {
+        "matchId": "A1",
+        "group": "A",
+        "venue": "Indore",
+        "time": "09:00",
+        "a": "Sehore",
+        "b": "Dewas",
+        "date": null
+      },
+      {
+        "matchId": "A2",
+        "group": "A",
+        "venue": "Indore",
+        "time": "10:15",
+        "a": "Narmadapuram",
+        "b": "Head Office",
+        "date": null
+      },
+      {
+        "matchId": "A3",
+        "group": "A",
+        "venue": "Indore",
+        "time": "11:30",
+        "a": "Dewas",
+        "b": "Bhopal",
+        "date": null
+      },
+      {
+        "matchId": "A4",
+        "group": "A",
+        "venue": "Indore",
+        "time": "12:45",
+        "a": "Head Office",
+        "b": "Sehore",
+        "date": null
+      },
+      {
+        "matchId": "A5",
+        "group": "A",
+        "venue": "Indore",
+        "time": "14:00",
+        "a": "Bhopal",
+        "b": "Narmadapuram",
+        "date": null
+      },
+      {
+        "matchId": "B1",
+        "group": "B",
+        "venue": "Dhar",
+        "time": "09:00",
+        "a": "Ujjain",
+        "b": "Mandsaur",
+        "date": null
+      },
+      {
+        "matchId": "B2",
+        "group": "B",
+        "venue": "Dhar",
+        "time": "10:15",
+        "a": "Khargone",
+        "b": "Dhar",
+        "date": null
+      },
+      {
+        "matchId": "B3",
+        "group": "B",
+        "venue": "Dhar",
+        "time": "11:30",
+        "a": "Jhabua",
+        "b": "Ujjain",
+        "date": null
+      },
+      {
+        "matchId": "B4",
+        "group": "B",
+        "venue": "Dhar",
+        "time": "12:45",
+        "a": "Mandsaur",
+        "b": "Khargone",
+        "date": null
+      },
+      {
+        "matchId": "B5",
+        "group": "B",
+        "venue": "Dhar",
+        "time": "14:00",
+        "a": "Dhar",
+        "b": "Jhabua",
+        "date": null
+      },
+      {
+        "matchId": "C1",
+        "group": "C",
+        "venue": "Jabalpur",
+        "time": "09:00",
+        "a": "Rewa",
+        "b": "Shahdol",
+        "date": null
+      },
+      {
+        "matchId": "C2",
+        "group": "C",
+        "venue": "Jabalpur",
+        "time": "10:15",
+        "a": "Chhindwara",
+        "b": "Mandla",
+        "date": null
+      },
+      {
+        "matchId": "C3",
+        "group": "C",
+        "venue": "Jabalpur",
+        "time": "11:30",
+        "a": "Shahdol",
+        "b": "Sidhi",
+        "date": null
+      },
+      {
+        "matchId": "C4",
+        "group": "C",
+        "venue": "Jabalpur",
+        "time": "12:45",
+        "a": "Mandla",
+        "b": "Jabalpur",
+        "date": null
+      },
+      {
+        "matchId": "C5",
+        "group": "C",
+        "venue": "Jabalpur",
+        "time": "14:00",
+        "a": "Sidhi",
+        "b": "Rewa",
+        "date": null
+      },
+      {
+        "matchId": "C6",
+        "group": "C",
+        "venue": "Jabalpur",
+        "time": "15:15",
+        "a": "Jabalpur",
+        "b": "Chhindwara",
+        "date": null
+      },
+      {
+        "matchId": "D1",
+        "group": "D",
+        "venue": "Gwalior",
+        "time": "09:00",
+        "a": "Tikamgarh",
+        "b": "Gwalior",
+        "date": null
+      },
+      {
+        "matchId": "D2",
+        "group": "D",
+        "venue": "Gwalior",
+        "time": "10:15",
+        "a": "Damoh",
+        "b": "Satna",
+        "date": null
+      },
+      {
+        "matchId": "D3",
+        "group": "D",
+        "venue": "Gwalior",
+        "time": "11:30",
+        "a": "Gwalior",
+        "b": "Shivpuri",
+        "date": null
+      },
+      {
+        "matchId": "D4",
+        "group": "D",
+        "venue": "Gwalior",
+        "time": "12:45",
+        "a": "Satna",
+        "b": "Chhatarpur",
+        "date": null
+      },
+      {
+        "matchId": "D5",
+        "group": "D",
+        "venue": "Gwalior",
+        "time": "14:00",
+        "a": "Shivpuri",
+        "b": "Tikamgarh",
+        "date": null
+      },
+      {
+        "matchId": "D6",
+        "group": "D",
+        "venue": "Gwalior",
+        "time": "15:15",
+        "a": "Chhatarpur",
+        "b": "Damoh",
+        "date": null
+      }
+    ]
+  }
+}
